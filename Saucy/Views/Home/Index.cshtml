@@ -7,7 +7,7 @@
 <section class="home-hero">
     <div class="container-xl home-hero-grid">
         <div class="home-hero-copy">
-            <span class="eyebrow eyebrow-light">Saucy Herbs Cuisine</span>
+            <span class="eyebrow eyebrow-light">Rice meals, pasta &amp; signature sauces</span>
             <h1>Comfort food with a little more <span>sauce.</span></h1>
             <p>Fresh, familiar favorites made for sharing. Browse the menu, reserve your table, and order everything in one place.</p>
             <div class="hero-actions">
@@ -21,9 +21,7 @@
             </div>
         </div>
         <div class="home-hero-visual" aria-hidden="true">
-            <div class="hero-dish">
-                <img src="~/legacy/FamousOfferings/FOPBR.png" alt="" />
-            </div>
+            <img class="hero-dish" src="~/images/dishes/pork-bacon-ribs.webp" width="640" height="640" alt="" />
             <div class="hero-note">
                 <i class="bi bi-stars"></i>
                 <div><strong>House favorite</strong><span>Pork Bacon Ribs</span></div>
@@ -47,14 +45,13 @@
             <h2>Famous Offerings</h2>
             <p>A taste of the dishes our guests come back for.</p>
         </div>
-        <div class="row g-4 justify-content-center">
+        <div class="row g-3 g-md-4 justify-content-center">
             @foreach (var item in featured)
             {
                 <div class="col-md-6 col-lg-4">
                     <article class="food-card">
                         <div class="food-card-media">
-                            <img src="@(item.ImagePath ?? "/legacy/Images/Icon.png")" alt="@item.Name" onerror="this.src='/legacy/Images/Icon.png'" />
-                            <span class="food-card-badge">@item.Category</span>
+                            <img src="@DishPhoto.For(item.ImagePath)" alt="@item.Name" onerror="this.src='/legacy/Images/Icon.png'" />
                         </div>
                         <div class="body">
                             <div class="food-card-heading">
@@ -85,7 +82,7 @@
     <div class="container-xl">
         <div class="dining-panel">
             <div class="dining-copy">
-                <span class="eyebrow">Plan your visit</span>
+                <span class="eyebrow eyebrow-light">Plan your visit</span>
                 <h2>Dining made easier.</h2>
                 <p>Book a table before you arrive or keep an eye on your meal from preparation to pickup.</p>
                 <a class="btn btn-warning btn-lg fw-semibold" asp-controller="Reservations" asp-action="Create">Make a Reservation</a>

@@ -39,7 +39,7 @@
 else
 {
     <div class="track-wrap px-3">
-        <h2 class="text-center fw-bold mb-4">Track Your Order</h2>
+        <header class="track-heading"><span class="eyebrow">Live order progress</span><h1>Track your order</h1></header>
         @if (Model == null)
         {
             <div class="track-card text-center">
@@ -72,7 +72,7 @@ else
                 {
                     <div class="track-table-summary"><i class="bi bi-grid-3x3-gap-fill"></i><span><small>@(Model.Reservation.Status == "Confirmed" ? "YOUR CONFIRMED TABLE" : "TABLE REQUEST")</small><strong>@Model.Reservation.DiningTable.TableNumber · @Model.Reservation.DiningTable.Capacity-seat capacity</strong></span><span>Party of @Model.Reservation.GuestCount · @Model.Reservation.Status</span></div>
                 }
-                <h4>Order Summary</h4>
+                <h4>Order summary</h4>
                 @foreach (var item in Model.Items)
                 {
                     <div class="d-flex justify-content-between border-bottom py-2"><span>@item.Quantity × @item.MenuItem?.Name @if(item.Sauce1Name != null){<small class="order-line-sauces"><i class="bi bi-droplet-fill"></i> @item.Sauce1Name + @item.Sauce2Name</small>}</span><span>&#8369;@((item.Quantity * item.UnitPrice).ToString("0.00"))</span></div>
