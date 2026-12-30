@@ -58,7 +58,7 @@
             <form asp-controller="Account" asp-action="Logout" method="post"><button class="btn admin-logout"><i class="bi bi-box-arrow-right"></i><span>Log out</span></button></form>
         </div>
     </header>
-    <main class="admin-main">
+    <main class="admin-main"><partial name="_DemoBanner" />
         @if (TempData["Success"] != null) { <div class="alert alert-success admin-alert"><i class="bi bi-check-circle-fill"></i> @TempData["Success"]</div> }
         @if (TempData["Error"] != null) { <div class="alert alert-danger admin-alert"><i class="bi bi-exclamation-triangle-fill"></i> @TempData["Error"]</div> }
         @RenderBody()

@@ -1,6 +1,6 @@
-# Saucy Herbs Cuisine — MVC + MySQL rebuild
+# Saucy Herbs Cuisine — MVC + PostgreSQL rebuild
 
-This is a migration of the original **Saucy Integrated Reservation System** from ASP.NET Web Forms into **ASP.NET Core MVC (.NET 8) + C# + MySQL**.
+This is a migration of the original **Saucy Integrated Reservation System** from ASP.NET Web Forms into **ASP.NET Core MVC (.NET 8) + C# + PostgreSQL**.
 
 The migration rule is **preserve the product, replace the architecture**:
 
@@ -8,7 +8,7 @@ The migration rule is **preserve the product, replace the architecture**:
 - keep separate Customer, Admin and Staff experiences;
 - keep the existing features and workflows;
 - combine duplicate ASPX pages into MVC screens with filters/tabs instead of deleting functionality;
-- use one normalized MySQL database instead of several inconsistent SQL Server/LocalDB connection strings.
+- use one normalized PostgreSQL database instead of several inconsistent SQL Server/LocalDB connection strings.
 
 ## Requirements
 
@@ -17,30 +17,15 @@ Install:
 1. .NET 8 SDK
 2. VS Code
 3. C# Dev Kit extension for VS Code
-4. MySQL Server 8
-5. MySQL Workbench
+4. PostgreSQL (optional, because the app runs in demo mode without it)
 
-## 1. Create the database in MySQL Workbench
+## 1. Create the database
 
-Open:
+Create an empty PostgreSQL database named `saucy_db`. The app creates its tables and sample data on first start.
 
-`Database/setup_mysql.sql`
+## 2. Set your PostgreSQL login
 
-Run the whole script. It creates a database named:
-
-`saucy_db`
-
-## 2. Set your MySQL login
-
-Open `appsettings.json` and edit:
-
-```json
-"DefaultConnection": "Server=localhost;Port=3306;Database=saucy_db;User=root;Password=CHANGE_ME;"
-```
-
-Replace `CHANGE_ME` with the password you use when connecting through MySQL Workbench.
-
-If your MySQL account is not `root`, change `User=root` too.
+Open `appsettings.json` and replace `YOUR_PASSWORD` in `DefaultConnection`. If your account is not `postgres`, change `Username` too.
 
 ## 3. Run in VS Code
 
@@ -126,4 +111,4 @@ The customer layout intentionally follows the original `Main.Master` visual dire
 
 ## Important
 
-This environment could not run a real .NET build because the .NET SDK is unavailable here. The project has been statically checked for missing local files and basic brace/reference consistency, but your first `dotnet build` on Windows is the authoritative compile test. If it reports errors, send the complete terminal output and they can be corrected without changing the chosen MVC + MySQL architecture.
+This environment could not run a real .NET build because the .NET SDK is unavailable here. The project has been statically checked for missing local files and basic brace/reference consistency, but your first `dotnet build` on Windows is the authoritative compile test. If it reports errors, send the complete terminal output and they can be corrected without changing the chosen MVC + PostgreSQL architecture.

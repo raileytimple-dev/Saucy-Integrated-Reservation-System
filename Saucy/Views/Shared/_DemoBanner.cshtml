@@ -1,0 +1,7 @@
+@inject SaucyMVC.Data.DatabaseConnection Database
+@if (Database.IsDemo)
+{
+    <div class="alert alert-warning rounded-0 border-0 text-center small mb-0 py-2" role="status">
+        <i class="bi bi-info-circle"></i> <strong>Demo mode.</strong> Try anything you like: accounts, orders and reservations are cleared whenever the server restarts.
+    </div>
+}

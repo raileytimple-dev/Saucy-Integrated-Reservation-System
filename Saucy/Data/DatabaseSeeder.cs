@@ -3,11 +3,13 @@ using Microsoft.EntityFrameworkCore;
 using SaucyMVC.Models;
 namespace SaucyMVC.Data;
 public static class DatabaseSeeder {
- public static async Task SeedAsync(SaucyDbContext db){
+ public static async Task SeedAsync(SaucyDbContext db,IConfiguration configuration){
   if(!await db.Users.AnyAsync()){
    var h=new PasswordHasher<User>();
-   var admin=new User{FullName="Saucy Administrator",Email="admin@saucy.local",PhoneNumber="",Role="Admin"}; admin.PasswordHash=h.HashPassword(admin,"Admin123!");
-   var staff=new User{FullName="Saucy Staff",Email="staff@saucy.local",PhoneNumber="",Role="Staff"}; staff.PasswordHash=h.HashPassword(staff,"Staff123!");
+   // The default passwords are public in the repository. Set these before the first start to use private ones.
+   string Password(string key,string fallback)=>configuration[key] is {Length:>0} value?value:fallback;
+   var admin=new User{FullName="Saucy Administrator",Email="admin@saucy.local",PhoneNumber="",Role="Admin"}; admin.PasswordHash=h.HashPassword(admin,Password("Seed:AdminPassword","Admin123!"));
+   var staff=new User{FullName="Saucy Staff",Email="staff@saucy.local",PhoneNumber="",Role="Staff"}; staff.PasswordHash=h.HashPassword(staff,Password("Seed:StaffPassword","Staff123!"));
    var customer=new User{FullName="Demo Customer",Email="customer@saucy.local",PhoneNumber="09123456789",Role="Customer"}; customer.PasswordHash=h.HashPassword(customer,"Customer123!");
    db.Users.AddRange(admin,staff,customer);
   }

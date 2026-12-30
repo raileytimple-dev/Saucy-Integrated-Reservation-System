@@ -58,8 +58,8 @@ public class CartController : BaseController
 
         var result = await _cart.AddAsync(id, quantity, sauce1Id, sauce2Id);
         TempData[result.Success ? "Success" : "Error"] = result.Message;
-        return !string.IsNullOrWhiteSpace(returnUrl)
-            ? LocalRedirect(returnUrl)
+        return Url.IsLocalUrl(returnUrl)
+            ? LocalRedirect(returnUrl!)
             : RedirectToAction("Index", "Menu");
     }
 

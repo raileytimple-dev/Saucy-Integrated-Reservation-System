@@ -13,15 +13,18 @@ public class ReservationsController : BaseController
     private readonly SaucyDbContext _db;
     private readonly CartService _cart;
     private readonly ReservationAutomationService _automation;
+    private readonly OrderWorkflowService _workflow;
 
     public ReservationsController(
         SaucyDbContext db,
         CartService cart,
-        ReservationAutomationService automation)
+        ReservationAutomationService automation,
+        OrderWorkflowService workflow)
     {
         _db = db;
         _cart = cart;
         _automation = automation;
+        _workflow = workflow;
     }
 
     public async Task<IActionResult> Index()
@@ -254,6 +257,7 @@ public class ReservationsController : BaseController
             Amount = order.TotalAmount,
             Status = "Pending"
         });
+        _workflow.RecordInitial(order, CurrentUserId, CurrentUserName, CurrentRole);
         await _db.SaveChangesAsync();
 
         _cart.Clear();

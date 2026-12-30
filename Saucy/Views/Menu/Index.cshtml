@@ -42,7 +42,7 @@
             {
                 var requiresSauces = item.Category == "Famous Offerings";
                 <div class="col-md-6 col-lg-4">
-                    <article class="food-card">
+                    <article class="food-card" id="item-@item.Id">
                         <div class="food-card-media">
                             <img src="@(item.ImagePath ?? "/legacy/Images/Icon.png")" alt="@item.Name" loading="lazy" onerror="this.src='/legacy/Images/Icon.png'" />
                             <span class="food-card-badge">@item.Category</span>
@@ -263,5 +263,13 @@
 
             renderPicker();
         });
+
+        // Arriving from a featured dish on the home page opens its sauce picker directly.
+        const linkedItem = location.hash.match(/^#item-(\d+)$/);
+        const linkedModal = linkedItem && document.getElementById('sauceModal-' + linkedItem[1]);
+        if (linkedModal) {
+            history.replaceState(null, '', location.pathname + location.search);
+            bootstrap.Modal.getOrCreateInstance(linkedModal).show();
+        }
     </script>
 }

@@ -1,6 +1,10 @@
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using SaucyMVC.Data;
 using SaucyMVC.Services;
+
+// Dates are stored exactly as the restaurant's local time, without time zone conversion.
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
 
 var builder = WebApplication.CreateBuilder(args);
 // Console and debug logging work without requiring access to the Windows Event Log.
@@ -8,21 +12,17 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
 builder.Logging.AddDebug();
-var cs = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("DefaultConnection is missing.");
 
-// Local MySQL 8 commonly uses caching_sha2_password without a configured TLS
-// certificate. Keep this development convenience limited to localhost.
-if (cs.Contains("Server=localhost", StringComparison.OrdinalIgnoreCase)) {
-    if (!cs.Contains("SslMode=", StringComparison.OrdinalIgnoreCase))
-        cs = cs.TrimEnd(';') + ";SslMode=None;";
-    if (!cs.Contains("AllowPublicKeyRetrieval=", StringComparison.OrdinalIgnoreCase))
-        cs = cs.TrimEnd(';') + ";AllowPublicKeyRetrieval=True;";
-}
+DatabaseConnection database;
+using (var startupLogging = LoggerFactory.Create(logging => logging.AddConsole()))
+    database = await DatabaseConnection.ResolveAsync(builder.Configuration, startupLogging.CreateLogger("Database"));
 
+builder.Services.AddSingleton(database);
 builder.Services.AddControllersWithViews();
-builder.Services.AddDbContext<SaucyDbContext>(o =>
-    o.UseMySql(cs, ServerVersion.AutoDetect(cs)));
+builder.Services.AddDbContext<SaucyDbContext>(o => {
+    if (database.IsDemo) o.UseSqlite(database.ConnectionString);
+    else o.UseNpgsql(database.ConnectionString, postgres => postgres.EnableRetryOnFailure(3));
+});
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddSession(o => {
     o.IdleTimeout = TimeSpan.FromHours(4);
@@ -37,23 +37,37 @@ builder.Services.Configure<ReservationAutomationOptions>(
 builder.Services.AddScoped<ReservationAutomationService>();
 builder.Services.AddHostedService<ReservationAutomationWorker>();
 
+// Render terminates HTTPS and forwards plain HTTP, so read the original scheme from its headers.
+builder.Services.Configure<ForwardedHeadersOptions>(o => {
+    o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    o.KnownNetworks.Clear();
+    o.KnownProxies.Clear();
+});
+
 var app = builder.Build();
+app.UseForwardedHeaders();
 if (!app.Environment.IsDevelopment()) { app.UseExceptionHandler("/Home/Error"); app.UseHsts(); app.UseHttpsRedirection(); }
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions {
+    OnPrepareResponse = context => context.Context.Response.Headers.CacheControl = "public,max-age=86400"
+});
 app.UseRouting();
 app.UseSession();
 app.UseAuthorization();
+app.MapGet("/healthz", () => Results.Json(new {
+    status = "ok",
+    database = database.IsDemo ? "demo" : database.Problem == null ? "postgresql" : "unavailable",
+    problem = database.Problem
+}));
 app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Index}/{id?}");
 
 using (var scope = app.Services.CreateScope()) {
     try {
         var db = scope.ServiceProvider.GetRequiredService<SaucyDbContext>();
         await db.Database.EnsureCreatedAsync();
-        await DatabaseSchemaUpdater.EnsureCurrentSchemaAsync(db);
-        await DatabaseSeeder.SeedAsync(db);
+        await DatabaseSeeder.SeedAsync(db, app.Configuration);
     } catch (Exception ex) {
         var log = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("Startup");
-        log.LogError(ex, "Database initialization failed. Create saucy_db in MySQL Workbench and verify appsettings.json.");
+        log.LogError(ex, "Database initialization failed. Check ConnectionStrings__DefaultConnection.");
     }
 }
 app.Run();
