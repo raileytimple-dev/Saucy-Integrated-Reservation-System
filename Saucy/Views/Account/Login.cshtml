@@ -1,4 +1,5 @@
 @model SaucyMVC.ViewModels.LoginViewModel
+@inject SaucyMVC.Data.DatabaseConnection Database
 @{
     ViewData["Title"] = "Log In";
     var role = ViewBag.Role as string;
@@ -66,6 +67,17 @@
                     <button class="btn account-submit" type="submit">Log in <i class="bi bi-arrow-right"></i></button>
                 </form>
 
+                @if (Database.IsDemo)
+                {
+                    <div class="mt-3 text-center">
+                        <small class="text-muted d-block mb-2">Demo accounts: pick one to fill the form</small>
+                        <div class="d-flex justify-content-center flex-wrap gap-2">
+                            <button type="button" class="btn btn-sm btn-outline-dark" data-demo-email="customer@saucy.local" data-demo-password="Customer123!">Customer</button>
+                            <button type="button" class="btn btn-sm btn-outline-dark" data-demo-email="staff@saucy.local" data-demo-password="Staff123!">Staff</button>
+                            <button type="button" class="btn btn-sm btn-outline-dark" data-demo-email="admin@saucy.local" data-demo-password="Admin123!">Admin</button>
+                        </div>
+                    </div>
+                }
                 @if (!isTeamPortal)
                 {
                     <div class="account-switch">New to Saucy? <a asp-action="Register" asp-route-returnUrl="@returnUrl">Create your account</a></div>
@@ -78,6 +90,12 @@
 
 @section Scripts {
     <script>
+        document.querySelectorAll('[data-demo-email]').forEach(function (button) {
+            button.addEventListener('click', function () {
+                document.querySelector('#Email').value = button.dataset.demoEmail;
+                document.querySelector('#Password').value = button.dataset.demoPassword;
+            });
+        });
         document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
             button.addEventListener('click', function () {
                 const input = document.querySelector(button.dataset.passwordToggle);

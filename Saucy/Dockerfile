@@ -12,6 +12,8 @@ WORKDIR /app
 
 COPY --from=build /app/publish .
 
+# Reservation times and hold countdowns use the restaurant's local time.
+ENV TZ=Asia/Manila
 ENV ASPNETCORE_URLS=http://0.0.0.0:10000
 EXPOSE 10000
 

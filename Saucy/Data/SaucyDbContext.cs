@@ -8,5 +8,7 @@ public class SaucyDbContext:DbContext {
   b.Entity<User>().HasIndex(x=>x.Email).IsUnique(); b.Entity<DiningTable>().HasIndex(x=>x.TableNumber).IsUnique(); b.Entity<SauceOption>().HasIndex(x=>x.ImagePath).IsUnique();
   b.Entity<MenuItem>().Property(x=>x.Price).HasPrecision(10,2); b.Entity<Order>().Property(x=>x.TotalAmount).HasPrecision(10,2); b.Entity<OrderItem>().Property(x=>x.UnitPrice).HasPrecision(10,2); b.Entity<Payment>().Property(x=>x.Amount).HasPrecision(10,2); b.Entity<RefundRequest>().Property(x=>x.Amount).HasPrecision(10,2); b.Entity<TransactionHistory>().Property(x=>x.TotalAmount).HasPrecision(10,2);
   b.Entity<OrderStatusHistory>().HasOne(x=>x.Order).WithMany(x=>x.StatusHistory).HasForeignKey(x=>x.OrderId).OnDelete(DeleteBehavior.Cascade);
+  // SQLite (demo mode) cannot sum or sort decimals, so store them as doubles there.
+  if(Database.IsSqlite())foreach(var p in b.Model.GetEntityTypes().SelectMany(e=>e.GetProperties()).Where(p=>p.ClrType==typeof(decimal)))p.SetProviderClrType(typeof(double));
  }
 }
