@@ -42,7 +42,7 @@
                         @foreach (var item in items)
                         {
                             <article class="cart-item-card">
-                                <img src="@(item.ImagePath ?? "/legacy/Images/Icon.png")" alt="@item.Name" />
+                                <img src="@DishPhoto.For(item.ImagePath)" alt="@item.Name" />
                                 <div class="cart-item-info">
                                     <small>SAUCY MENU</small><h3>@item.Name</h3><span>&#8369;@item.Price.ToString("0.00") each</span>
                                     @if (item.HasSauces)
