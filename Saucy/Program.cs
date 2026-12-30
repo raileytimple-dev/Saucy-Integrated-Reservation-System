@@ -63,7 +63,7 @@ app.MapControllerRoute(name: "default", pattern: "{controller=Home}/{action=Inde
 using (var scope = app.Services.CreateScope()) {
     try {
         var db = scope.ServiceProvider.GetRequiredService<SaucyDbContext>();
-        await db.Database.EnsureCreatedAsync();
+        await DatabaseSchema.EnsureCreatedAsync(db);
         await DatabaseSeeder.SeedAsync(db, app.Configuration);
     } catch (Exception ex) {
         var log = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("Startup");
